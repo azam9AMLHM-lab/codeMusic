@@ -7,13 +7,15 @@ local gui = script.Parent
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 
--- الصلاحية محصورة على الآيدي 1878201509 فقط
+-- ===== الصلاحية =====
 local ALLOWED_USER_IDS = {
-	[1878201509] = true,
+	[1878201509] = true, -- ← ضع آيديك هنا
 }
 
 local isAdmin = ALLOWED_USER_IDS[player.UserId] == true
+print("[ALERT] UserId:", player.UserId, "| isAdmin:", isAdmin)
 
+-- ===== الريموتات =====
 local alertEvent = ReplicatedStorage:FindFirstChild("AlertEvent")
 if not alertEvent and isAdmin then
 	alertEvent = Instance.new("RemoteEvent")
@@ -28,13 +30,14 @@ if not kickEvent and isAdmin then
 	kickEvent.Parent = ReplicatedStorage
 end
 
+-- ===== تنظيف الـ GUI =====
 for _, child in ipairs(gui:GetChildren()) do
 	if child ~= script then
 		child:Destroy()
 	end
 end
 
--- نظام صفارات الإنذار
+-- ===== الصفارات =====
 local SIREN_ID = "rbxassetid://9114221580"
 
 local sirenSound = SoundService:FindFirstChild("EmergencySirenLoop") or Instance.new("Sound")
@@ -64,23 +67,17 @@ local function startSiren(isMax)
 	if isMax then
 		sirenSound.Volume = 3.0
 		sirenMaxSound.Volume = 3.0
-		if not sirenSound.IsPlaying then
-			sirenSound:Play()
-		end
-		if not sirenMaxSound.IsPlaying then
-			sirenMaxSound:Play()
-		end
+		if not sirenSound.IsPlaying then sirenSound:Play() end
+		if not sirenMaxSound.IsPlaying then sirenMaxSound:Play() end
 	else
 		sirenMaxSound.Volume = 0
 		sirenMaxSound:Stop()
 		sirenSound.Volume = 1.4
-		if not sirenSound.IsPlaying then
-			sirenSound:Play()
-		end
+		if not sirenSound.IsPlaying then sirenSound:Play() end
 	end
 end
 
--- 1) زر "إنذار" وزر "مربع الإدارة"
+-- ===== زر الإنذار (يظهر للجميع) =====
 local toggleBtn = Instance.new("ImageButton")
 toggleBtn.Name = "ToggleBtn"
 toggleBtn.Size = UDim2.new(0, 148, 0, 58)
@@ -88,7 +85,7 @@ toggleBtn.Position = UDim2.new(0, 14, 0.34, 0)
 toggleBtn.BackgroundColor3 = Color3.fromRGB(35, 38, 45)
 toggleBtn.Image = "rbxassetid://73929008969565"
 toggleBtn.ScaleType = Enum.ScaleType.Fit
-toggleBtn.Visible = isAdmin
+toggleBtn.Visible = true -- ← للجميع
 toggleBtn.ZIndex = 20
 toggleBtn.Parent = gui
 
@@ -112,6 +109,7 @@ local badgeCorner = Instance.new("UICorner")
 badgeCorner.CornerRadius = UDim.new(0, 5)
 badgeCorner.Parent = toggleBadge
 
+-- ===== زر مربع الإدارة (يظهر للجميع) =====
 local adminBtn = Instance.new("TextButton")
 adminBtn.Name = "AdminToggleBtn"
 adminBtn.Size = UDim2.new(0, 148, 0, 44)
@@ -121,7 +119,7 @@ adminBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 adminBtn.Font = Enum.Font.GothamBold
 adminBtn.TextSize = 15
 adminBtn.Text = "مربع الإدارة"
-adminBtn.Visible = isAdmin
+adminBtn.Visible = true -- ← للجميع
 adminBtn.ZIndex = 20
 adminBtn.Parent = gui
 
@@ -129,7 +127,7 @@ local adminBtnCorner = Instance.new("UICorner")
 adminBtnCorner.CornerRadius = UDim.new(0, 9)
 adminBtnCorner.Parent = adminBtn
 
--- 2) لوحة الإرسال
+-- ===== لوحة الإرسال =====
 local panelFrame = Instance.new("Frame")
 panelFrame.Name = "PanelFrame"
 panelFrame.Size = UDim2.new(0, 560, 0, 330)
@@ -167,51 +165,26 @@ typeLabel.ZIndex = 26
 typeLabel.Parent = panelFrame
 
 local alertTypes = {
-	{
-		key = "NATURAL_DISASTER",
-		label = "كوارث طبيعه",
-		color = Color3.fromRGB(142, 76, 46),
-		defaultSubject = "رساله طارئه",
-		defaultBody = "تحذير من كارثة طبيعية (تسونامي / زلزال)! يرجى الابتعاد عن المناطق الخطرة والالتزام بتعليمات السلامة.",
-		isMax = false,
-		stopSiren = false,
-	},
-	{
-		key = "SYSTEM_TEST",
-		label = "اختبار النظام",
-		color = Color3.fromRGB(36, 118, 178),
-		defaultSubject = "تنبيه",
-		defaultBody = "اختبار تجريبي لنظام الإنذارات والتحذيرات. لا يوجد خطر فعلي حاليًا.",
-		isMax = false,
-		stopSiren = false,
-	},
-	{
-		key = "HOSTILE_THREAT",
-		label = "تهديد معادي",
-		color = Color3.fromRGB(166, 128, 32),
-		defaultSubject = "رساله طارئه",
-		defaultBody = "تتعرض منطقتك لتهديد معادي، عليك بالتزام الهدوء والتوجه إلى أقرب مكان آمن والابتعاد عن النوافذ والأبواب الزجاجية.",
-		isMax = false,
-		stopSiren = false,
-	},
-	{
-		key = "MAX_LEVEL",
-		label = "درجة قصوى",
-		color = Color3.fromRGB(205, 52, 52),
-		defaultSubject = "تحذير طارئ",
-		defaultBody = "إنذار درجة قصوى! تواجه منطقتك تهديدًا خطيرًا للغاية، التزم الهدوء وتوجه فورًا إلى مكان محصن واتبع تعليمات الدفاع المدني.",
-		isMax = true,
-		stopSiren = false,
-	},
-	{
-		key = "ALL_CLEAR",
-		label = "زوال الخطر",
-		color = Color3.fromRGB(92, 168, 82),
-		defaultSubject = "تنبيه",
-		defaultBody = "زال الخطر ولله الحمد، يمكنك الآن التصرف بطريقة عادية وتم إيقاف صفارات الإنذار.",
-		isMax = false,
-		stopSiren = true,
-	},
+	{ key="NATURAL_DISASTER", label="كوارث طبيعه", color=Color3.fromRGB(142,76,46),
+	  defaultSubject="رساله طارئه",
+	  defaultBody="تحذير من كارثة طبيعية (تسونامي / زلزال)! يرجى الابتعاد عن المناطق الخطرة والالتزام بتعليمات السلامة.",
+	  isMax=false, stopSiren=false },
+	{ key="SYSTEM_TEST", label="اختبار النظام", color=Color3.fromRGB(36,118,178),
+	  defaultSubject="تنبيه",
+	  defaultBody="اختبار تجريبي لنظام الإنذارات والتحذيرات. لا يوجد خطر فعلي حاليًا.",
+	  isMax=false, stopSiren=false },
+	{ key="HOSTILE_THREAT", label="تهديد معادي", color=Color3.fromRGB(166,128,32),
+	  defaultSubject="رساله طارئه",
+	  defaultBody="تتعرض منطقتك لتهديد معادي، عليك بالتزام الهدوء والتوجه إلى أقرب مكان آمن والابتعاد عن النوافذ والأبواب الزجاجية.",
+	  isMax=false, stopSiren=false },
+	{ key="MAX_LEVEL", label="درجة قصوى", color=Color3.fromRGB(205,52,52),
+	  defaultSubject="تحذير طارئ",
+	  defaultBody="إنذار درجة قصوى! تواجه منطقتك تهديدًا خطيرًا للغاية، التزم الهدوء وتوجه فورًا إلى مكان محصن واتبع تعليمات الدفاع المدني.",
+	  isMax=true, stopSiren=false },
+	{ key="ALL_CLEAR", label="زوال الخطر", color=Color3.fromRGB(92,168,82),
+	  defaultSubject="تنبيه",
+	  defaultBody="زال الخطر ولله الحمد، يمكنك الآن التصرف بطريقة عادية وتم إيقاف صفارات الإنذار.",
+	  isMax=false, stopSiren=true },
 }
 
 local selectedType = alertTypes[3]
@@ -307,17 +280,14 @@ for _, item in ipairs(alertTypes) do
 	bCorner.Parent = b
 
 	b.MouseButton1Click:Connect(function()
-		if not isAdmin then return end
 		selectedType = item
 		subjectBox.Text = item.defaultSubject
 		bodyBox.Text = item.defaultBody
-		if item.stopSiren then
-			stopAllSirens()
-		end
+		if item.stopSiren then stopAllSirens() end
 	end)
 end
 
--- 3) نافذة الإنذار المنبثقة
+-- ===== نافذة الإنذار =====
 local popupFrame = Instance.new("Frame")
 popupFrame.Name = "PopupFrame"
 popupFrame.Size = UDim2.new(0, 420, 0, 250)
@@ -402,7 +372,7 @@ local okCorner = Instance.new("UICorner")
 okCorner.CornerRadius = UDim.new(0, 8)
 okCorner.Parent = okBtn
 
--- 4) مربع الإدارة
+-- ===== مربع الإدارة =====
 local adminPanel = Instance.new("Frame")
 adminPanel.Name = "AdminPanel"
 adminPanel.Size = UDim2.new(0, 350, 0, 350)
@@ -535,7 +505,7 @@ adminStatus.Text = "جاهز"
 adminStatus.ZIndex = 29
 adminStatus.Parent = adminPanel
 
--- مستطيل صغير أعلى الشاشة لرسائل الإدارة
+-- ===== بانر الإدارة =====
 local adminBanner = Instance.new("Frame")
 adminBanner.Name = "AdminBanner"
 adminBanner.Size = UDim2.new(0, 500, 0, 52)
@@ -563,7 +533,6 @@ bannerText.ZIndex = 51
 bannerText.Parent = adminBanner
 
 local bannerToken = 0
-
 local function showAdminBanner(msg, sec)
 	bannerToken += 1
 	local cur = bannerToken
@@ -589,20 +558,22 @@ local function triggerAlert(item, subj, body)
 	end
 end
 
+-- ===== أحداث الأزرار =====
 toggleBtn.MouseButton1Click:Connect(function()
-	if not isAdmin then return end
 	adminPanel.Visible = false
 	panelFrame.Visible = not panelFrame.Visible
 end)
 
 adminBtn.MouseButton1Click:Connect(function()
-	if not isAdmin then return end
 	panelFrame.Visible = false
 	adminPanel.Visible = not adminPanel.Visible
 end)
 
 sendBtn.MouseButton1Click:Connect(function()
-	if not isAdmin then return end
+	if not isAdmin then
+		adminStatus.Text = "أنت لست أدمن"
+		return
+	end
 	panelFrame.Visible = false
 	triggerAlert(selectedType, subjectBox.Text, bodyBox.Text)
 	if alertEvent then
@@ -621,9 +592,11 @@ okBtn.MouseButton1Click:Connect(function()
 	popupFrame.Visible = false
 end)
 
--- ✅ إصلاح: إكمال دالة الطرد الناقصة
 kickBtn.MouseButton1Click:Connect(function()
-	if not isAdmin then return end
+	if not isAdmin then
+		adminStatus.Text = "أنت لست أدمن"
+		return
+	end
 	local q = string.lower(string.match(targetBox.Text or "", "^%s*(.-)%s*$") or "")
 	if q == "" then
 		adminStatus.Text = "أدخل اسم اللاعب أو الآيدي"
@@ -632,5 +605,4 @@ kickBtn.MouseButton1Click:Connect(function()
 
 	local targetPlr = nil
 	for _, p in ipairs(Players:GetPlayers()) do
-		if tostring(p.UserId) == q or string.lower(p.Name) == q or string.lower(p.DisplayName) == q then
-		
+		if tostring(p.UserId) == q or string.lower(p.Name) == q or string.lower(p.
