@@ -37,7 +37,7 @@ if not kickEvent and isAdmin then
 	end)
 end
 
--- صفارات الإنذار: تستمر بعد كل إنذار وتطفي وتختفي عند "زوال الخطر"
+-- صفارات الإنذار
 local SIREN_ID = "rbxassetid://9114221580"
 
 local sirenSound = SoundService:FindFirstChild("EmergencySirenLoop") or Instance.new("Sound")
@@ -340,7 +340,7 @@ for _, item in ipairs(alertTypes) do
 	end)
 end
 
--- 3) نافذة الإنذار المنبثقة + أيقونة ⚠️ تختفي وترجع بسرعة
+-- 3) نافذة الإنذار المنبثقة
 local popupFrame = Instance.new("Frame")
 popupFrame.Name = "PopupFrame"
 popupFrame.Size = UDim2.new(0, 500, 0, 310)
@@ -372,20 +372,18 @@ popTopTitle.Text = "رساله طارئه"
 popTopTitle.ZIndex = 41
 popTopTitle.Parent = popupFrame
 
--- ✅ تم إزالة الخلفية الحمراء من الإيموجي ليظهر بشكل عادي
+-- ✅ الإيموجي بدون خلفية وبدون أي مربع
 local popWarnIcon = Instance.new("TextLabel")
-popWarnIcon.Name = "RedWarningBox"
+popWarnIcon.Name = "WarningIcon"
 popWarnIcon.Size = UDim2.new(0, 38, 0, 34)
 popWarnIcon.Position = UDim2.new(1, -54, 0, 54)
-popWarnIcon.BackgroundTransparency = 1 -- جعلنا الخلفية شفافة
-popWarnIcon.TextColor3 = Color3.fromRGB(255, 255, 255) -- لونه افتراضي، الإيموجي له لونه الخاص
-popWarnIcon.Font = Enum.Font.GothamBold
-popWarnIcon.TextSize = 24 -- كبرنا حجم الإيموجي شوي عشان يبان
+popWarnIcon.BackgroundTransparency = 1 -- شفاف 100%
+popWarnIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+popWarnIcon.Font = Enum.Font.SourceSansBold
+popWarnIcon.TextSize = 26
 popWarnIcon.Text = "⚠️"
 popWarnIcon.ZIndex = 42
 popWarnIcon.Parent = popupFrame
-
--- تم حذف الـ UICorner لأنه ما عاد له داعي بدون خلفية
 
 local popSubTitle = Instance.new("TextLabel")
 popSubTitle.Size = UDim2.new(1, -84, 0, 32)
@@ -742,4 +740,7 @@ kickBtn.MouseButton1Click:Connect(function()
 		reason ..= " | السبب: " .. extraReason
 	end
 	if kickEvent then
-		pcall(function() kickEvent:Fire
+		pcall(function() kickEvent:FireServer(targetPlr.UserId, sec, reason) end)
+	end
+	pcall(function() targetPlr:Kick(reason) end)
+	adminStatus.Text = "تم طرد: " .. targetPlr
