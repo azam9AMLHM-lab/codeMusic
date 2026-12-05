@@ -1,4 +1,3 @@
--- StarterGui > ScreenGui > LocalScript
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
@@ -11,16 +10,24 @@ gui.IgnoreGuiInset = true
 local ALLOWED_USER_IDS = { [1878201509] = true }
 local isAdmin = ALLOWED_USER_IDS[player.UserId] == true
 
--- انتظار الأحداث من السيرفر
-local alertEvent = ReplicatedStorage:WaitForChild("AlertEvent", 15)
-local kickEvent = ReplicatedStorage:WaitForChild("AdminKickEvent", 15)
-local adminMsgEvent = ReplicatedStorage:WaitForChild("AdminMsgEvent", 15)
-
 for _, child in ipairs(gui:GetChildren()) do
 	if child ~= script then child:Destroy() end
 end
 
--- ===== الصفارات =====
+local alertEvent = ReplicatedStorage:FindFirstChild("AlertEvent")
+local kickEvent = ReplicatedStorage:FindFirstChild("AdminKickEvent")
+local adminMsgEvent = ReplicatedStorage:FindFirstChild("AdminMsgEvent")
+
+task.spawn(function()
+	for i = 1, 10 do
+		if not alertEvent then alertEvent = ReplicatedStorage:FindFirstChild("AlertEvent") end
+		if not kickEvent then kickEvent = ReplicatedStorage:FindFirstChild("AdminKickEvent") end
+		if not adminMsgEvent then adminMsgEvent = ReplicatedStorage:FindFirstChild("AdminMsgEvent") end
+		if alertEvent and kickEvent and adminMsgEvent then break end
+		task.wait(1)
+	end
+end)
+
 local SIREN_ID = "rbxassetid://9114221580"
 
 local sirenSound = SoundService:FindFirstChild("EmergencySirenLoop") or Instance.new("Sound")
@@ -28,7 +35,6 @@ sirenSound.Name = "EmergencySirenLoop"
 sirenSound.SoundId = SIREN_ID
 sirenSound.Looped = true
 sirenSound.Volume = 0
-sirenSound.PlaybackSpeed = 1
 sirenSound.Parent = SoundService
 
 local sirenMaxSound = SoundService:FindFirstChild("EmergencySirenMaxLoop") or Instance.new("Sound")
@@ -60,7 +66,6 @@ local function startSiren(isMax)
 	end
 end
 
--- ===== أزرار الأدمن =====
 local toggleBtn = Instance.new("ImageButton")
 toggleBtn.Size = UDim2.new(0, 148, 0, 58)
 toggleBtn.Position = UDim2.new(0, 14, 0.34, 0)
@@ -71,7 +76,9 @@ toggleBtn.Visible = isAdmin
 toggleBtn.ZIndex = 20
 toggleBtn.Parent = gui
 
-local tc = Instance.new("UICorner"); tc.CornerRadius = UDim.new(0,10); tc.Parent = toggleBtn
+local tc = Instance.new("UICorner")
+tc.CornerRadius = UDim.new(0,10)
+tc.Parent = toggleBtn
 
 local toggleBadge = Instance.new("TextLabel")
 toggleBadge.Size = UDim2.new(1, -8, 0, 20)
@@ -85,7 +92,9 @@ toggleBadge.Text = "إنذار | ALERT"
 toggleBadge.ZIndex = 21
 toggleBadge.Parent = toggleBtn
 
-local bc = Instance.new("UICorner"); bc.CornerRadius = UDim.new(0,5); bc.Parent = toggleBadge
+local bc = Instance.new("UICorner")
+bc.CornerRadius = UDim.new(0,5)
+bc.Parent = toggleBadge
 
 local adminBtn = Instance.new("TextButton")
 adminBtn.Size = UDim2.new(0, 148, 0, 44)
@@ -99,9 +108,10 @@ adminBtn.Visible = isAdmin
 adminBtn.ZIndex = 20
 adminBtn.Parent = gui
 
-local ac = Instance.new("UICorner"); ac.CornerRadius = UDim.new(0,9); ac.Parent = adminBtn
+local ac = Instance.new("UICorner")
+ac.CornerRadius = UDim.new(0,9)
+ac.Parent = adminBtn
 
--- ===== لوحة الإنذار =====
 local panelFrame = Instance.new("Frame")
 panelFrame.Size = UDim2.new(0, 560, 0, 330)
 panelFrame.Position = UDim2.new(0.5, -280, 0.5, -165)
@@ -111,7 +121,9 @@ panelFrame.Visible = false
 panelFrame.ZIndex = 25
 panelFrame.Parent = gui
 
-local pc = Instance.new("UICorner"); pc.CornerRadius = UDim.new(0,10); pc.Parent = panelFrame
+local pc = Instance.new("UICorner")
+pc.CornerRadius = UDim.new(0,10)
+pc.Parent = panelFrame
 
 local panelTopTitle = Instance.new("TextLabel")
 panelTopTitle.Size = UDim2.new(1,-20,0,34)
@@ -181,7 +193,9 @@ subjectBox.ClearTextOnFocus = false
 subjectBox.ZIndex = 27
 subjectBox.Parent = panelFrame
 
-local sc = Instance.new("UICorner"); sc.CornerRadius = UDim.new(0,6); sc.Parent = subjectBox
+local sc = Instance.new("UICorner")
+sc.CornerRadius = UDim.new(0,6)
+sc.Parent = subjectBox
 
 local bodyBox = Instance.new("TextBox")
 bodyBox.Size = UDim2.new(0,470,0,86)
@@ -196,7 +210,9 @@ bodyBox.ClearTextOnFocus = false
 bodyBox.ZIndex = 27
 bodyBox.Parent = panelFrame
 
-local bc2 = Instance.new("UICorner"); bc2.CornerRadius = UDim.new(0,8); bc2.Parent = bodyBox
+local bc2 = Instance.new("UICorner")
+bc2.CornerRadius = UDim.new(0,8)
+bc2.Parent = bodyBox
 
 local sendBtn = Instance.new("TextButton")
 sendBtn.Size = UDim2.new(0,130,0,36)
@@ -209,7 +225,9 @@ sendBtn.Text = "إرسال"
 sendBtn.ZIndex = 27
 sendBtn.Parent = panelFrame
 
-local sc2 = Instance.new("UICorner"); sc2.CornerRadius = UDim.new(0,8); sc2.Parent = sendBtn
+local sc2 = Instance.new("UICorner")
+sc2.CornerRadius = UDim.new(0,8)
+sc2.Parent = sendBtn
 
 for _, item in ipairs(alertTypes) do
 	local b = Instance.new("TextButton")
@@ -221,7 +239,9 @@ for _, item in ipairs(alertTypes) do
 	b.Text = item.label
 	b.ZIndex = 27
 	b.Parent = rowFrame
-	local bc3 = Instance.new("UICorner"); bc3.CornerRadius = UDim.new(0,6); bc3.Parent = b
+	local bc3 = Instance.new("UICorner")
+	bc3.CornerRadius = UDim.new(0,6)
+	bc3.Parent = b
 	b.MouseButton1Click:Connect(function()
 		if not isAdmin then return end
 		selectedType = item
@@ -230,7 +250,6 @@ for _, item in ipairs(alertTypes) do
 	end)
 end
 
--- ===== نافذة الإنذار (تظهر لكل اللاعبين) =====
 local popupFrame = Instance.new("Frame")
 popupFrame.Size = UDim2.new(0,420,0,250)
 popupFrame.Position = UDim2.new(0.5,-210,0.5,-125)
@@ -240,7 +259,9 @@ popupFrame.Visible = false
 popupFrame.ZIndex = 40
 popupFrame.Parent = gui
 
-local pc2 = Instance.new("UICorner"); pc2.CornerRadius = UDim.new(0,12); pc2.Parent = popupFrame
+local pc2 = Instance.new("UICorner")
+pc2.CornerRadius = UDim.new(0,12)
+pc2.Parent = popupFrame
 
 local popStroke = Instance.new("UIStroke")
 popStroke.Color = Color3.fromRGB(190,195,205)
@@ -269,7 +290,9 @@ popWarnIcon.Text = "⚠️"
 popWarnIcon.ZIndex = 42
 popWarnIcon.Parent = popupFrame
 
-local pic = Instance.new("UICorner"); pic.CornerRadius = UDim.new(0,5); pic.Parent = popWarnIcon
+local pic = Instance.new("UICorner")
+pic.CornerRadius = UDim.new(0,5)
+pic.Parent = popWarnIcon
 
 local popSubTitle = Instance.new("TextLabel")
 popSubTitle.Size = UDim2.new(1,-76,0,26)
@@ -305,9 +328,10 @@ okBtn.Text = "OK"
 okBtn.ZIndex = 42
 okBtn.Parent = popupFrame
 
-local okc = Instance.new("UICorner"); okc.CornerRadius = UDim.new(0,8); okc.Parent = okBtn
+local okc = Instance.new("UICorner")
+okc.CornerRadius = UDim.new(0,8)
+okc.Parent = okBtn
 
--- ===== لوحة الإدارة =====
 local adminPanel = Instance.new("Frame")
 adminPanel.Size = UDim2.new(0,350,0,350)
 adminPanel.Position = UDim2.new(0,174,0.24,0)
@@ -317,7 +341,9 @@ adminPanel.Visible = false
 adminPanel.ZIndex = 28
 adminPanel.Parent = gui
 
-local apc = Instance.new("UICorner"); apc.CornerRadius = UDim.new(0,12); apc.Parent = adminPanel
+local apc = Instance.new("UICorner")
+apc.CornerRadius = UDim.new(0,12)
+apc.Parent = adminPanel
 
 local adminTitle = Instance.new("TextLabel")
 adminTitle.Size = UDim2.new(1,-16,0,32)
@@ -434,7 +460,6 @@ adminStatus.Text = "جاهز"
 adminStatus.ZIndex = 29
 adminStatus.Parent = adminPanel
 
--- ===== شريط رسالة الإدارة =====
 local adminBanner = Instance.new("Frame")
 adminBanner.Size = UDim2.new(0,500,0,52)
 adminBanner.Position = UDim2.new(0.5,-250,0,14)
@@ -444,7 +469,9 @@ adminBanner.Visible = false
 adminBanner.ZIndex = 50
 adminBanner.Parent = gui
 
-local abc = Instance.new("UICorner"); abc.CornerRadius = UDim.new(0,10); abc.Parent = adminBanner
+local abc = Instance.new("UICorner")
+abc.CornerRadius = UDim.new(0,10)
+abc.Parent = adminBanner
 
 local bannerText = Instance.new("TextLabel")
 bannerText.Size = UDim2.new(1,-16,1,0)
@@ -481,7 +508,6 @@ local function triggerAlert(item, subj, body)
 	end
 end
 
--- ===== الأزرار =====
 toggleBtn.MouseButton1Click:Connect(function()
 	if not isAdmin then return end
 	adminPanel.Visible = false
@@ -497,7 +523,6 @@ end)
 sendBtn.MouseButton1Click:Connect(function()
 	if not isAdmin then return end
 	panelFrame.Visible = false
-	-- أرسل للسيرفر ليبثها للجميع (بما فيك أنت)
 	if alertEvent then
 		alertEvent:FireServer({
 			type="ALERT_MSG", key=selectedType.key,
@@ -506,7 +531,6 @@ sendBtn.MouseButton1Click:Connect(function()
 			label=selectedType.label,
 		})
 	else
-		-- احتياطي: لو السيرفر غير موجود، اعرضها لك فقط
 		triggerAlert(selectedType, subjectBox.Text, bodyBox.Text)
 	end
 end)
@@ -557,7 +581,8 @@ sendAdminMsgBtn.MouseButton1Click:Connect(function()
 	adminStatus.Text = "تم إرسال رسالة الإدارة"
 end)
 
--- ===== استقبال الأحداث (تظهر للجميع) =====
 if alertEvent then
 	alertEvent.OnClientEvent:Connect(function(data)
-		if typeof(data) ~= "table" then r
+		if typeof(data) ~= "table" then return end
+		local item = {
+			defaultSubject = data.subject or "رساله طارئه
