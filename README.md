@@ -34,7 +34,7 @@ for _, child in ipairs(gui:GetChildren()) do
 	end
 end
 
--- نظام صفارات الإنذار: تستمر بعد كل إنذار حتى اختيار "زوال الخطر"
+-- نظام صفارات الإنذار
 local SIREN_ID = "rbxassetid://9114221580"
 
 local sirenSound = SoundService:FindFirstChild("EmergencySirenLoop") or Instance.new("Sound")
@@ -80,7 +80,7 @@ local function startSiren(isMax)
 	end
 end
 
--- 1) زر "إنذار" على اليسار وتحته "مربع الإدارة"
+-- 1) زر "إنذار" وزر "مربع الإدارة"
 local toggleBtn = Instance.new("ImageButton")
 toggleBtn.Name = "ToggleBtn"
 toggleBtn.Size = UDim2.new(0, 148, 0, 58)
@@ -129,7 +129,7 @@ local adminBtnCorner = Instance.new("UICorner")
 adminBtnCorner.CornerRadius = UDim.new(0, 9)
 adminBtnCorner.Parent = adminBtn
 
--- 2) لوحة الإرسال بنفس شكل الفيديو (لإرسال الانذارات والتحذيرات - Guit)
+-- 2) لوحة الإرسال
 local panelFrame = Instance.new("Frame")
 panelFrame.Name = "PanelFrame"
 panelFrame.Size = UDim2.new(0, 560, 0, 330)
@@ -317,7 +317,7 @@ for _, item in ipairs(alertTypes) do
 	end)
 end
 
--- 3) نافذة الإنذار المنبثقة بنفس أسلوب الفيديو وزر OK
+-- 3) نافذة الإنذار المنبثقة
 local popupFrame = Instance.new("Frame")
 popupFrame.Name = "PopupFrame"
 popupFrame.Size = UDim2.new(0, 420, 0, 250)
@@ -402,7 +402,7 @@ local okCorner = Instance.new("UICorner")
 okCorner.CornerRadius = UDim.new(0, 8)
 okCorner.Parent = okBtn
 
--- 4) مربع الإدارة (طرد + مدة + رسائل إدارية ومدة الرسالة)
+-- 4) مربع الإدارة
 local adminPanel = Instance.new("Frame")
 adminPanel.Name = "AdminPanel"
 adminPanel.Size = UDim2.new(0, 350, 0, 350)
@@ -535,7 +535,7 @@ adminStatus.Text = "جاهز"
 adminStatus.ZIndex = 29
 adminStatus.Parent = adminPanel
 
--- مستطيل صغير أعلى الشاشة لرسائل الإدارة فقط
+-- مستطيل صغير أعلى الشاشة لرسائل الإدارة
 local adminBanner = Instance.new("Frame")
 adminBanner.Name = "AdminBanner"
 adminBanner.Size = UDim2.new(0, 500, 0, 52)
@@ -621,9 +621,16 @@ okBtn.MouseButton1Click:Connect(function()
 	popupFrame.Visible = false
 end)
 
+-- ✅ إصلاح: إكمال دالة الطرد الناقصة
 kickBtn.MouseButton1Click:Connect(function()
 	if not isAdmin then return end
 	local q = string.lower(string.match(targetBox.Text or "", "^%s*(.-)%s*$") or "")
+	if q == "" then
+		adminStatus.Text = "أدخل اسم اللاعب أو الآيدي"
+		return
+	end
+
 	local targetPlr = nil
 	for _, p in ipairs(Players:GetPlayers()) do
-		if tostring(p.UserId) == q or stri
+		if tostring(p.UserId) == q or string.lower(p.Name) == q or string.lower(p.DisplayName) == q then
+		
