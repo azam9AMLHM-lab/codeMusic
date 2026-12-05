@@ -7,9 +7,9 @@ local gui = script.Parent
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 
--- ===== الصلاحية =====
+-- ===== الصلاحية (حط الآيدي حقك هنا) =====
 local ALLOWED_USER_IDS = {
-	[1878201509] = true, -- ← ضع آيديك هنا
+	[1878201509] = true,
 }
 
 local isAdmin = ALLOWED_USER_IDS[player.UserId] == true
@@ -77,7 +77,7 @@ local function startSiren(isMax)
 	end
 end
 
--- ===== زر الإنذار (يظهر للجميع) =====
+-- ===== زر الإنذار =====
 local toggleBtn = Instance.new("ImageButton")
 toggleBtn.Name = "ToggleBtn"
 toggleBtn.Size = UDim2.new(0, 148, 0, 58)
@@ -85,7 +85,7 @@ toggleBtn.Position = UDim2.new(0, 14, 0.34, 0)
 toggleBtn.BackgroundColor3 = Color3.fromRGB(35, 38, 45)
 toggleBtn.Image = "rbxassetid://73929008969565"
 toggleBtn.ScaleType = Enum.ScaleType.Fit
-toggleBtn.Visible = true -- ← للجميع
+toggleBtn.Visible = true -- ✅ تظهر للجميع
 toggleBtn.ZIndex = 20
 toggleBtn.Parent = gui
 
@@ -109,7 +109,7 @@ local badgeCorner = Instance.new("UICorner")
 badgeCorner.CornerRadius = UDim.new(0, 5)
 badgeCorner.Parent = toggleBadge
 
--- ===== زر مربع الإدارة (يظهر للجميع) =====
+-- ===== زر مربع الإدارة =====
 local adminBtn = Instance.new("TextButton")
 adminBtn.Name = "AdminToggleBtn"
 adminBtn.Size = UDim2.new(0, 148, 0, 44)
@@ -119,7 +119,7 @@ adminBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 adminBtn.Font = Enum.Font.GothamBold
 adminBtn.TextSize = 15
 adminBtn.Text = "مربع الإدارة"
-adminBtn.Visible = true -- ← للجميع
+adminBtn.Visible = true -- ✅ تظهر للجميع
 adminBtn.ZIndex = 20
 adminBtn.Parent = gui
 
@@ -605,4 +605,4 @@ kickBtn.MouseButton1Click:Connect(function()
 
 	local targetPlr = nil
 	for _, p in ipairs(Players:GetPlayers()) do
-		if tostring(p.UserId) == q or string.lower(p.Name) == q or string.lower(p.
+		if tostring(p.UserId) == q or string.lower(p.Name) == q or string.lower(p.DisplayName) == 
