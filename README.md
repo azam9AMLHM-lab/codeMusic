@@ -605,4 +605,69 @@ kickBtn.MouseButton1Click:Connect(function()
 
 	local targetPlr = nil
 	for _, p in ipairs(Players:GetPlayers()) do
-		if tostring(p.UserId) == q or string.lower(p.Name) == q or string.lower(p.DisplayName) == 
+		local uIdMatch = tostring(p.UserId) == q
+		local nameMatch = string.lower(p.Name) == q or string.lower(p.DisplayName) == q
+		if uIdMatch or nameMatch then
+			targetPlr = p
+			break
+		end
+	end
+
+	if not targetPlr then
+		adminStatus.Text = "لم يتم العثور على اللاعب"
+		return
+	end
+
+	local dur = tonumber(durationBox.Text) or 0
+	if isMinutes then dur = dur * 60 end
+
+	adminStatus.Text = "تم طرد: " .. targetPlr.Name
+	if kickEvent then
+		pcall(function()
+			kickEvent:FireServer({
+				targetUserId = targetPlr.UserId,
+				duration = dur,
+			})
+		end)
+	end
+end)
+
+sendAdminMsgBtn.MouseButton1Click:Connect(function()
+	if not isAdmin then
+		adminStatus.Text = "أنت لست أدمن"
+		return
+	end
+	local msg = adminMsgBox.Text
+	if msg == "" then
+		adminStatus.Text = "اكتب الرسالة أولاً"
+		return
+	end
+	local dur = tonumber(msgDurBox.Text) or 8
+	showAdminBanner(msg, dur)
+	adminStatus.Text = "تم إرسال الرسالة"
+	if alertEvent then
+		pcall(function()
+			alertEvent:FireServer({
+				type = "ADMIN_MESSAGE",
+				message = msg,
+				duration = dur,
+			})
+		end)
+	end
+end)
+
+-- ===== استقبال من السيرفر =====
+if alertEvent then
+	alertEvent.OnClientEvent:Connect(function(data)
+		if typeof(data) ~= "table" then return end
+		if data.type == "ALERT_MSG" then
+			local item = nil
+			for _, t in ipairs(alertTypes) do
+				if t.key == data.key then item = t break end
+			end
+			triggerAlert(item, data.subject or "", data.body or "")
+		elseif data.type == "ADMIN_MESSAGE" then
+			showAdminBanner(data.message or "", tonumber(data.duration) or 8)
+		end
+	end)
+end
