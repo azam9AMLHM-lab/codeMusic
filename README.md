@@ -372,21 +372,20 @@ popTopTitle.Text = "رساله طارئه"
 popTopTitle.ZIndex = 41
 popTopTitle.Parent = popupFrame
 
+-- ✅ تم إزالة الخلفية الحمراء من الإيموجي ليظهر بشكل عادي
 local popWarnIcon = Instance.new("TextLabel")
 popWarnIcon.Name = "RedWarningBox"
 popWarnIcon.Size = UDim2.new(0, 38, 0, 34)
 popWarnIcon.Position = UDim2.new(1, -54, 0, 54)
-popWarnIcon.BackgroundColor3 = Color3.fromRGB(220, 65, 58)
-popWarnIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+popWarnIcon.BackgroundTransparency = 1 -- جعلنا الخلفية شفافة
+popWarnIcon.TextColor3 = Color3.fromRGB(255, 255, 255) -- لونه افتراضي، الإيموجي له لونه الخاص
 popWarnIcon.Font = Enum.Font.GothamBold
-popWarnIcon.TextSize = 20
+popWarnIcon.TextSize = 24 -- كبرنا حجم الإيموجي شوي عشان يبان
 popWarnIcon.Text = "⚠️"
 popWarnIcon.ZIndex = 42
 popWarnIcon.Parent = popupFrame
 
-local popIconCorner = Instance.new("UICorner")
-popIconCorner.CornerRadius = UDim.new(0, 6)
-popIconCorner.Parent = popWarnIcon
+-- تم حذف الـ UICorner لأنه ما عاد له داعي بدون خلفية
 
 local popSubTitle = Instance.new("TextLabel")
 popSubTitle.Size = UDim2.new(1, -84, 0, 32)
@@ -743,57 +742,4 @@ kickBtn.MouseButton1Click:Connect(function()
 		reason ..= " | السبب: " .. extraReason
 	end
 	if kickEvent then
-		pcall(function() kickEvent:FireServer(targetPlr.UserId, sec, reason) end)
-	end
-	pcall(function() targetPlr:Kick(reason) end)
-	adminStatus.Text = "تم طرد: " .. targetPlr.Name
-end)
-
-sendAdminMsgBtn.MouseButton1Click:Connect(function()
-	if not isAdmin then return end
-	local msg = string.match(adminMsgBox.Text or "", "^%s*(.-)%s*$") or ""
-	if msg == "" then
-		adminStatus.Text = "اكتب رسالة أولاً"
-		return
-	end
-	local sec = tonumber(msgDurBox.Text) or 8
-	adminPanel.Visible = false
-	showAdminBanner(msg, sec)
-	if alertEvent then
-		pcall(function()
-			alertEvent:FireServer({ type = "ADMIN_MSG", message = msg, duration = sec })
-		end)
-	end
-end)
-
-sirenMaxBtn.MouseButton1Click:Connect(function()
-	if not isAdmin then return end
-	startSiren(true)
-	adminStatus.Text = "تم تشغيل صفارات الإنذار القصوى"
-end)
-
-sirenStopBtn.MouseButton1Click:Connect(function()
-	if not isAdmin then return end
-	stopFastBlink()
-	stopAllSirens()
-	adminStatus.Text = "تم إيقاف صفارات الإنذار"
-end)
-
-if alertEvent then
-	alertEvent.OnClientEvent:Connect(function(payload)
-		if type(payload) == "table" then
-			if payload.type == "ADMIN_MSG" then
-				showAdminBanner(payload.message, payload.duration)
-			elseif payload.type == "ALERT_MSG" then
-				local found = alertTypes[3]
-				for _, it in ipairs(alertTypes) do
-					if it.key == payload.key then
-						found = it
-						break
-					end
-				end
-				triggerAlert(found, payload.subject, payload.body)
-			end
-		end
-	end)
-end
+		pcall(function() kickEvent:Fire
